@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.ms0.streamdeck-battery",
+  "Actions": [
+    {
+      "Icon": "static/iconHeadset-green.png",
+      "Name": "Batería auriculares",
+      "States": [
+        {
+          "Image": "static/iconHeadset-green.png",
+          "FontSize": 18,
+          "TitleAlignment": "bottom",
+          "Title": "Auriculares"
+        },
+        {
+          "Image": "static/iconHeadset-green-top.png",
+          "FontSize": 18,
+          "TitleAlignment": "top",
+          "Title": "Auriculares"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": true,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Muestra la batería del HyperX Cloud Alpha Wireless leída por HID del dongle 2.4 GHz. Clic para refrescar.",
+      "UUID": "com.ms0.streamdeck-battery.headset",
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "Icon": "static/iconMouse-green.png",
+      "Name": "Batería ratón",
+      "States": [
+        {
+          "Image": "static/iconMouse-green.png",
+          "FontSize": 18,
+          "TitleAlignment": "bottom",
+          "Title": "Ratón"
+        },
+        {
+          "Image": "static/iconMouse-green-top.png",
+          "FontSize": 18,
+          "TitleAlignment": "top",
+          "Title": "Ratón"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": true,
+      "SupportedInMultiActions": false,
+      "Tooltip": "Muestra la batería del Razer Basilisk V3 Pro leída por HID del dongle HyperSpeed. Clic para refrescar.",
+      "UUID": "com.ms0.streamdeck-battery.mouse",
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    }
+  ],
+  "SDKVersion": 2,
+  "Author": "MS0",
+  "Name": "MS0 Device Battery",
+  "Icon": "static/icon.png",
+  "CodePath": "plugin/index.js",
+  "Description": "Batería del HyperX Cloud Alpha Wireless y del Razer Basilisk V3 Pro leída directamente por HID (dongles 2.4 GHz), sin NGENUITY ni Synapse.",
+  "Category": "MS0 Device Battery",
+  "CategoryIcon": "static/icon.png",
+  "Version": "1.0.0.0",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  }
+}

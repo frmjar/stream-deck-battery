@@ -1,0 +1,4 @@
+# Streams
+*.sdPlugin.bak
+deploy/
+node_modules/

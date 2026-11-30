@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Intervalo de refresco</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            color: #d7dce1;
+            background: transparent;
+            margin: 0;
+            padding: 8px 10px;
+        }
+
+        .sdpi-heading {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8d949c;
+            margin: 4px 0 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            margin: 10px 0 4px;
+        }
+
+        select,
+        button {
+            width: 100%;
+            box-sizing: border-box;
+            background: #3a3f46;
+            color: #d7dce1;
+            border: 1px solid #565c63;
+            border-radius: 5px;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+
+        button {
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #454b53;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #8d949c;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sdpi-heading">Batería de periféricos</div>
+
+    <label for="interval">Intervalo de refresco</label>
+    <select id="interval">
+        <option value="15">15 segundos</option>
+        <option value="30">30 segundos</option>
+        <option value="60">1 minuto (recomendado)</option>
+        <option value="120">2 minutos</option>
+        <option value="300">5 minutos</option>
+    </select>
+
+    <label for="titlePosition">Posición del texto</label>
+    <select id="titlePosition">
+        <option value="bottom">Parte inferior (por defecto)</option>
+        <option value="top">Parte superior</option>
+    </select>
+
+    <button id="refresh">Actualizar ahora</button>
+
+    <div class="hint">
+        Colores: verde &gt; 50 %, amarillo 26-50 %, rojo &le; 25 %.
+        <br />
+        "72%*" = último valor leído (el dispositivo no responde ahora; muévelo
+        o enciéndelo y se actualiza).
+        <br />
+        "—" = el dongle no responde (desenchúfalo y vuelve a enchufarlo).
+    </div>
+
+    <script>
+        (function () {
+            const interval = document.getElementById("interval");
+            const titlePosition = document.getElementById("titlePosition");
+            const button = document.getElementById("refresh");
+
+            let websocket = null;
+            let uuid = null;
+            let actionInfo = null;
+
+            function currentSettings() {
+                return {
+                    interval: interval.value,
+                    titlePosition: titlePosition.value
+                };
+            }
+
+            function send(payload) {
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(JSON.stringify(payload));
+                }
+            }
+
+            function applySettings(settings) {
+                const pos = settings && settings.titlePosition != null
+                    ? String(settings.titlePosition)
+                    : "bottom";
+                if (titlePosition.querySelector(`option[value="${pos}"]`)) {
+                    titlePosition.value = pos;
+                }
+                const value = settings && settings.interval != null
+                    ? String(settings.interval)
+                    : "60";
+                if (Array.prototype.some.call(interval.options, option => option.value === value)) {
+                    interval.value = value;
+                }
+            }
+
+            // Stream Deck llama a esta función al cargar el Property Inspector.
+            window.connectElgatoStreamDeckSocket = function (
+                inPort,
+                inPropertyInspectorUUID,
+                inRegisterEvent,
+                inInfo,
+                inActionInfo
+            ) {
+                uuid = inPropertyInspectorUUID;
+                try {
+                    actionInfo = JSON.parse(inActionInfo);
+                } catch (error) {
+                    actionInfo = null;
+                }
+
+                websocket = new WebSocket("ws://127.0.0.1:" + inPort);
+
+                websocket.onopen = () => {
+                    send({ event: inRegisterEvent, uuid: uuid });
+                    send({ event: "getSettings", context: uuid });
+                };
+
+                websocket.onmessage = event => {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    if (data.event === "didReceiveSettings" && data.payload) {
+                        applySettings(data.payload.settings);
+                    }
+                };
+            };
+
+            interval.addEventListener("change", () => {
+                send({
+                    event: "setSettings",
+                    context: uuid,
+                    payload: currentSettings()
+                });
+            });
+
+            titlePosition.addEventListener("change", () => {
+                send({
+                    event: "setSettings",
+                    context: uuid,
+                    payload: currentSettings()
+                });
+            });
+
+            button.addEventListener("click", () => {
+                send({
+                    event: "sendToPlugin",
+                    action: actionInfo ? actionInfo.action : undefined,
+                    context: uuid,
+                    payload: { event: "refresh" }
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
