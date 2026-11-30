@@ -15,13 +15,15 @@ es el último leído (el dispositivo no responde en ese momento, p. ej. el rató
 
 ## Instalación
 
-```powershell
-.\deploy.ps1
-```
+Haz **doble clic** en `com.ms0.streamdeck-battery.streamDeckPlugin` (o arrástralo sobre la
+ventana de Stream Deck). Se instala solo en
+`%APPDATA%\Elgato\StreamDeck\Plugins\com.ms0.streamdeck-battery.sdPlugin` y las dos acciones
+aparecen en la lista del plugin. Después añade **"Batería auriculares"** y **"Batería ratón"**
+a tu perfil.
 
-Copia el plugin a `%APPDATA%\Elgato\StreamDeck\Plugins\com.ms0.streamdeck-battery.sdPlugin`
-y reinicia Stream Deck. Después añade las acciones **"Batería auriculares"** y
-**"Batería ratón"** desde la lista de plugins.
+El paquete es un ZIP con la carpeta `com.ms0.streamdeck-battery.sdPlugin` en la raíz; si
+modificas el código, puedes regenerarlo comprimiendo esa carpeta (manifest.json, plugin/,
+propertyInspector/ y static/) y renombrando el `.zip` a `.streamDeckPlugin`.
 
 ## Uso
 
@@ -105,9 +107,9 @@ plugin/utils/node-host.js      host WebSocket de Stream Deck (sin dependencias n
 plugin/battery/battery.ps1     lector HID (PowerShell), devuelve JSON
 plugin/battery/Hid.cs          enumeración HID + feature reports (Razer)
 plugin/battery/Hid2.cs         escritura sincrona + lector de entrada (HyperX)
-propertyInspector/index.html   intervalo de refresco
+propertyInspector/index.html   intervalo y posición del texto
 static/*.png                   iconos (regenerar con tools/make-icons.ps1)
-deploy.ps1                     copia al directorio de plugins y reinicia Stream Deck
+*.streamDeckPlugin             paquete instalable (doble clic)
 ```
 
 ## Notas
