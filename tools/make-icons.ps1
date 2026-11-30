@@ -18,6 +18,47 @@ function New-RoundedRectPath([single]$x, [single]$y, [single]$w, [single]$h, [si
     return $p
 }
 
+# Icono monocromo (blanco sobre transparente) para el manifest: plugin,
+# categoria y lista de acciones. Se dibuja en un lienzo de diseno de 144x144
+# escalado al tamano pedido.
+function New-MonoIcon {
+    param([string]$File, [string]$Kind, [int]$Size, [double]$Fill = 0.8)
+
+    $bmp = New-Object System.Drawing.Bitmap $Size, $Size
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.Clear([System.Drawing.Color]::Transparent)
+
+    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+    $scale = ($Size / 144.0) * $Fill
+    $off = ($Size - (144 * $scale)) / 2.0
+    $g.TranslateTransform([single]$off, [single]$off)
+    $g.ScaleTransform([single]$scale, [single]$scale)
+
+    if ($Kind -eq 'headset') {
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 13
+        $g.DrawArc($pen, 46, 22, 52, 64, 180, 180)
+        $g.FillPath($white, (New-RoundedRectPath 36 56 24 44 10))
+        $g.FillPath($white, (New-RoundedRectPath 84 56 24 44 10))
+    }
+    elseif ($Kind -eq 'mouse') {
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 8
+        $g.DrawPath($pen, (New-RoundedRectPath 56 26 32 70 16))
+        $g.FillPath($white, (New-RoundedRectPath 68 40 8 24 4))
+    }
+    elseif ($Kind -eq 'battery') {
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 10
+        $g.DrawPath($pen, (New-RoundedRectPath 30 52 84 40 12))
+        $g.FillPath($white, (New-RoundedRectPath 38 60 68 24 8))
+        $g.FillRectangle($white, 116, 64, 8, 16)
+    }
+
+    $g.Dispose()
+    $bmp.Save((Join-Path $static $File), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    Write-Host "  $File"
+}
+
 function New-Icon {
     param(
         [string]$File, [string]$Kind, [string]$Accent, [double]$LevelFrac = 1.0, [int]$Size = 144,
@@ -110,5 +151,15 @@ foreach ($name in 'green', 'yellow', 'red', 'gray') {
     New-Icon -File "iconMouse-$name-top.png"   -Kind 'mouse'   -Accent $colors[$name] -GlyphScale 0.88 -GlyphDy 26 -BarY 28 -BarH 14
 }
 
-New-Icon -File 'icon.png' -Kind 'battery' -Accent '#35d07f' -LevelFrac 1.0 -Size 96
+# Iconos monocromos del manifest (se referencian sin extension en manifest.json):
+# plugin 256/512, categoria 28/56 (@2x) y lista de acciones 20/40 (@2x).
+New-MonoIcon -File 'icon.png'                 -Kind 'battery' -Size 256 -Fill 0.8
+New-MonoIcon -File 'icon@2x.png'              -Kind 'battery' -Size 512 -Fill 0.8
+New-MonoIcon -File 'categoryIcon.png'         -Kind 'battery' -Size 28  -Fill 0.85
+New-MonoIcon -File 'categoryIcon@2x.png'      -Kind 'battery' -Size 56  -Fill 0.85
+New-MonoIcon -File 'iconHeadsetAction.png'    -Kind 'headset' -Size 20  -Fill 0.92
+New-MonoIcon -File 'iconHeadsetAction@2x.png' -Kind 'headset' -Size 40  -Fill 0.92
+New-MonoIcon -File 'iconMouseAction.png'      -Kind 'mouse'   -Size 20  -Fill 0.92
+New-MonoIcon -File 'iconMouseAction@2x.png'   -Kind 'mouse'   -Size 40  -Fill 0.92
+
 Write-Host "Iconos generados en $static" -ForegroundColor Green

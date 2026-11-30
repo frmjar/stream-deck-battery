@@ -3,17 +3,17 @@
   "UUID": "com.frmjar.streamdeck-battery",
   "Actions": [
     {
-      "Icon": "static/iconHeadset-green.png",
+      "Icon": "static/iconHeadsetAction",
       "Name": "Batería auriculares",
       "States": [
         {
-          "Image": "static/iconHeadset-green.png",
+          "Image": "static/iconHeadset-green",
           "FontSize": 18,
           "TitleAlignment": "bottom",
           "Title": "Auriculares"
         },
         {
-          "Image": "static/iconHeadset-green-top.png",
+          "Image": "static/iconHeadset-green-top",
           "FontSize": 18,
           "TitleAlignment": "top",
           "Title": "Auriculares"
@@ -30,17 +30,17 @@
       "PropertyInspectorPath": "propertyInspector/index.html"
     },
     {
-      "Icon": "static/iconMouse-green.png",
+      "Icon": "static/iconMouseAction",
       "Name": "Batería ratón",
       "States": [
         {
-          "Image": "static/iconMouse-green.png",
+          "Image": "static/iconMouse-green",
           "FontSize": 18,
           "TitleAlignment": "bottom",
           "Title": "Ratón"
         },
         {
-          "Image": "static/iconMouse-green-top.png",
+          "Image": "static/iconMouse-green-top",
           "FontSize": 18,
           "TitleAlignment": "top",
           "Title": "Ratón"
@@ -60,11 +60,11 @@
   "SDKVersion": 2,
   "Author": "Felix Redondo (frmjar)",
   "Name": "Batería de dispositivos",
-  "Icon": "static/icon.png",
+  "Icon": "static/icon",
   "CodePath": "plugin/index.js",
   "Description": "Batería del HyperX Cloud Alpha Wireless y del Razer Basilisk V3 Pro leída directamente por HID (dongles 2.4 GHz), sin NGENUITY ni Synapse.",
   "Category": "Batería de dispositivos",
-  "CategoryIcon": "static/icon.png",
+  "CategoryIcon": "static/categoryIcon",
   "Version": "1.0.0.0",
   "OS": [
     {

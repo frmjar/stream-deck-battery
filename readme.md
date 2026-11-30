@@ -29,7 +29,7 @@ propertyInspector/ y static/) y renombrando el `.zip` a `.streamDeckPlugin`.
 
 - **Clic en la tecla**: refresco inmediato.
 - **Property Inspector**:
-    - Intervalo de refresco (15 s - 5 min; por defecto 1 minuto).
+    - Intervalo de refresco (15 s - 1 h; por defecto 1 minuto).
     - **Posición del texto**: parte inferior (por defecto) o parte superior.
     - Botón **"Actualizar ahora"**.
 
