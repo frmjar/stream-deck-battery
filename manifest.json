@@ -1,6 +1,6 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-  "UUID": "com.ms0.streamdeck-battery",
+  "UUID": "com.frmjar.streamdeck-battery",
   "Actions": [
     {
       "Icon": "static/iconHeadset-green.png",
@@ -26,7 +26,7 @@
       "UserTitleEnabled": true,
       "SupportedInMultiActions": false,
       "Tooltip": "Muestra la batería del HyperX Cloud Alpha Wireless leída por HID del dongle 2.4 GHz. Clic para refrescar.",
-      "UUID": "com.ms0.streamdeck-battery.headset",
+      "UUID": "com.frmjar.streamdeck-battery.headset",
       "PropertyInspectorPath": "propertyInspector/index.html"
     },
     {
@@ -53,17 +53,17 @@
       "UserTitleEnabled": true,
       "SupportedInMultiActions": false,
       "Tooltip": "Muestra la batería del Razer Basilisk V3 Pro leída por HID del dongle HyperSpeed. Clic para refrescar.",
-      "UUID": "com.ms0.streamdeck-battery.mouse",
+      "UUID": "com.frmjar.streamdeck-battery.mouse",
       "PropertyInspectorPath": "propertyInspector/index.html"
     }
   ],
   "SDKVersion": 2,
-  "Author": "MS0",
-  "Name": "MS0 Device Battery",
+  "Author": "Felix Redondo (frmjar)",
+  "Name": "Batería de dispositivos",
   "Icon": "static/icon.png",
   "CodePath": "plugin/index.js",
   "Description": "Batería del HyperX Cloud Alpha Wireless y del Razer Basilisk V3 Pro leída directamente por HID (dongles 2.4 GHz), sin NGENUITY ni Synapse.",
-  "Category": "MS0 Device Battery",
+  "Category": "Batería de dispositivos",
   "CategoryIcon": "static/icon.png",
   "Version": "1.0.0.0",
   "OS": [

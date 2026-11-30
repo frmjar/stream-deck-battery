@@ -1,4 +1,4 @@
-# MS0 Device Battery (Stream Deck)
+# Batería de dispositivos (Stream Deck)
 
 Plugin de Stream Deck que muestra la **batería real** de tus periféricos inalámbricos leyéndola
 directamente por HID, sin depender de NGENUITY ni de Razer Synapse:
@@ -15,13 +15,13 @@ es el último leído (el dispositivo no responde en ese momento, p. ej. el rató
 
 ## Instalación
 
-Haz **doble clic** en `com.ms0.streamdeck-battery.streamDeckPlugin` (o arrástralo sobre la
+Haz **doble clic** en `com.frmjar.streamdeck-battery.streamDeckPlugin` (o arrástralo sobre la
 ventana de Stream Deck). Se instala solo en
-`%APPDATA%\Elgato\StreamDeck\Plugins\com.ms0.streamdeck-battery.sdPlugin` y las dos acciones
+`%APPDATA%\Elgato\StreamDeck\Plugins\com.frmjar.streamdeck-battery.sdPlugin` y las dos acciones
 aparecen en la lista del plugin. Después añade **"Batería auriculares"** y **"Batería ratón"**
 a tu perfil.
 
-El paquete es un ZIP con la carpeta `com.ms0.streamdeck-battery.sdPlugin` en la raíz; si
+El paquete es un ZIP con la carpeta `com.frmjar.streamdeck-battery.sdPlugin` en la raíz; si
 modificas el código, puedes regenerarlo comprimiendo esa carpeta (manifest.json, plugin/,
 propertyInspector/ y static/) y renombrando el `.zip` a `.streamDeckPlugin`.
 
