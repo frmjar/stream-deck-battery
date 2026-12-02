@@ -140,15 +140,18 @@ function New-Icon {
 $colors = @{ green = '#35d07f'; yellow = '#f0c21a'; red = '#ff4b4b'; gray = '#9aa4b2' }
 
 # Variante por defecto (texto abajo): glifo arriba y pila en la base.
+# El gris (sin datos / apagado) lleva la pila vacia: no debe parecer llena.
 foreach ($name in 'green', 'yellow', 'red', 'gray') {
-    New-Icon -File "iconHeadset-$name.png" -Kind 'headset' -Accent $colors[$name]
-    New-Icon -File "iconMouse-$name.png"   -Kind 'mouse'   -Accent $colors[$name]
+    $frac = if ($name -eq 'gray') { 0.0 } else { 1.0 }
+    New-Icon -File "iconHeadset-$name.png" -Kind 'headset' -Accent $colors[$name] -LevelFrac $frac
+    New-Icon -File "iconMouse-$name.png"   -Kind 'mouse'   -Accent $colors[$name] -LevelFrac $frac
 }
 
 # Variante "top" (texto arriba): pila pegada al titulo y glifo algo mas pequeno y subido.
 foreach ($name in 'green', 'yellow', 'red', 'gray') {
-    New-Icon -File "iconHeadset-$name-top.png" -Kind 'headset' -Accent $colors[$name] -GlyphScale 0.88 -GlyphDy 26 -BarY 28 -BarH 14
-    New-Icon -File "iconMouse-$name-top.png"   -Kind 'mouse'   -Accent $colors[$name] -GlyphScale 0.88 -GlyphDy 26 -BarY 28 -BarH 14
+    $frac = if ($name -eq 'gray') { 0.0 } else { 1.0 }
+    New-Icon -File "iconHeadset-$name-top.png" -Kind 'headset' -Accent $colors[$name] -LevelFrac $frac -GlyphScale 0.88 -GlyphDy 26 -BarY 28 -BarH 14
+    New-Icon -File "iconMouse-$name-top.png"   -Kind 'mouse'   -Accent $colors[$name] -LevelFrac $frac -GlyphScale 0.88 -GlyphDy 26 -BarY 28 -BarH 14
 }
 
 # Iconos monocromos del manifest (se referencian sin extension en manifest.json):

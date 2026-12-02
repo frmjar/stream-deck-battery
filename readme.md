@@ -11,7 +11,8 @@ directamente por HID, sin depender de NGENUITY ni de Razer Synapse:
 Cada tecla muestra el porcentaje con color según nivel (verde > 50 %, amarillo 26-50 %,
 rojo ≤ 25 %), un ⚡ cuando el dispositivo está cargando y un `*` cuando el valor mostrado
 es el último leído (el dispositivo no responde en ese momento, p. ej. el ratón dormido).
-`—` significa que el dongle no responde (o que aún no se ha leído nada en la sesión).
+`off` indica que los auriculares están apagados o desemparejados, y `—` que el dongle
+no responde (o que aún no se ha leído nada en la sesión).
 
 ## Instalación
 
@@ -85,9 +86,10 @@ para descartar que esté bloqueando el dongle.
 - **`—` en la tecla de auriculares**: el dongle ha quedado "mudo" (acepta escrituras
   pero no entrega ni respuestas ni eventos). Es un estado conocido del dongle;
   **desenchúfalo y vuelve a enchufarlo** y recupera la respuesta al instante.
+- **`off`**: los auriculares están apagados o desemparejados del dongle.
 - **`72%*`**: último valor leído; el ratón está en reposo (el dongle no puede despertarlo por
-  sí solo) o el headset está apagado. En cuanto responden de nuevo, la siguiente lectura (o un
-  clic en la tecla) muestra el porcentaje real sin `*`.
+  sí solo). En cuanto responde de nuevo, la siguiente lectura (o un clic en la tecla) muestra
+  el porcentaje real sin `*`.
 - Si nunca responde: prueba otro puerto USB (evita hubs de carga).
 - Si la tecla del ratón se queda en `—` constante: cierra Synapse (RazerAppEngine) un momento
   y comprueba si recupera la respuesta.

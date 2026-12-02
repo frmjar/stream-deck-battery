@@ -122,7 +122,39 @@ const lastRender = new Map();
 
 // Último nivel leído de verdad por contexto: cuando el dispositivo deja de
 // responder (ratón dormido, headset apagado) se muestra ese valor con "*".
+// Si no hay lectura en esta sesión se usa el último guardado en los ajustes
+// globales, que persiste entre reinicios del plugin.
 const lastLevel = new Map();
+const persistentLevels = { headset: null, mouse: null };
+
+function lastKnown(kind, context) {
+    const own = lastLevel.get(context);
+    if (own != null) return own;
+    const stored = persistentLevels[kind];
+    return typeof stored === "number" ? stored : null;
+}
+
+function saveLevel(kind, level) {
+    if (persistentLevels[kind] === level) return;
+    persistentLevels[kind] = level;
+    try {
+        global.window.socket.setGlobalSettings({
+            headset: persistentLevels.headset,
+            mouse: persistentLevels.mouse
+        });
+    } catch (error) { /* socket cerrado */ }
+}
+
+function paintStale(kind, context) {
+    const last = lastKnown(kind, context);
+    if (last == null) return;
+    const icons = ICONS[kind][stateOf(kind, context) === 1 ? "top" : "bottom"];
+    const title = last + "%*";
+    const icon = icons[colorForLevel(last)];
+    global.window.socket.setTitle(context, title);
+    if (icon) global.window.socket.setImageData(context, icon);
+    lastRender.set(context, { title, icon });
+}
 
 function render(kind, context, dev) {
     let title;
@@ -132,9 +164,9 @@ function render(kind, context, dev) {
     const icons = ICONS[kind][stateOf(kind, context) === 1 ? "top" : "bottom"];
 
     // Sin lectura actual: último valor conocido con "*" ("72%*"), o el marcador
-    // de estado si aún no se ha leído nada en esta sesión.
+    // de estado si aún no se ha leído nada.
     const unreadable = fallback => {
-        const last = lastLevel.get(context);
+        const last = lastKnown(kind, context);
         if (last == null) {
             title = fallback;
             icon = icons.gray;
@@ -145,17 +177,21 @@ function render(kind, context, dev) {
     };
 
     if (!dev || dev.error || !dev.ok) {
-        title = "—";
-        icon = icons.gray;
+        // Dongle mudo/error: si conocemos un valor previo, se marca con "*".
+        unreadable("—");
     } else if (kind === "headset") {
         if (!dev.connected) {
-            unreadable("off");
+            // Apagado/desemparejado: no inventamos porcentaje, se muestra "off"
+            // con el icono gris de pila vacia.
+            title = "off";
+            icon = icons.gray;
         } else if (dev.level == null) {
             unreadable("—");
         } else {
             title = dev.level + "%" + (dev.charging ? "⚡" : "");
             icon = icons[colorForLevel(dev.level)];
             lastLevel.set(context, dev.level);
+            saveLevel(kind, dev.level);
         }
     } else {
         if (dev.asleep) {
@@ -166,6 +202,7 @@ function render(kind, context, dev) {
             title = dev.level + "%" + (dev.charging ? "⚡" : "");
             icon = icons[colorForLevel(dev.level)];
             lastLevel.set(context, dev.level);
+            saveLevel(kind, dev.level);
         }
     }
 
@@ -213,17 +250,19 @@ function refresh(kind, context) {
     });
 }
 
+let askedGlobalSettings = false;
+
 function startPolling(kind, context) {
     stopPolling(context);
-    // Aplica la posición del texto y repinta al instante con el layout de
-    // icono correspondiente (sin esperar a la próxima lectura).
+    // Aplica la posición del texto y repinta al instante con el último valor
+    // conocido (marcado con *) y el layout de icono correspondiente.
     global.window.socket.setState(context, stateOf(kind, context));
-    const last = lastLevel.get(context);
-    if (last != null) {
-        const dev = kind === "headset"
-            ? { ok: true, connected: true, level: last, charging: false }
-            : { ok: true, level: last, charging: false, asleep: false };
-        render(kind, context, dev);
+    if (!askedGlobalSettings) {
+        askedGlobalSettings = true;
+        try { global.window.socket.getGlobalSettings(); } catch (error) { /* sin socket */ }
+    }
+    if (lastKnown(kind, context) != null) {
+        paintStale(kind, context);
     } else {
         const cached = lastRender.get(context);
         if (cached) {
@@ -268,6 +307,27 @@ function makeBatteryAction(kind) {
 const plugin = global.plugin = new Plugins("Device Battery");
 plugin.headset = makeBatteryAction("headset");
 plugin.mouse = makeBatteryAction("mouse");
+
+// Últimos niveles guardados en los ajustes globales: se aplican al arrancar
+// (antes de la primera lectura) para que las teclas nunca aparezcan vacías.
+plugin.didReceiveGlobalSettings = data => {
+    const settings = (data && data.payload && data.payload.settings) || {};
+    let changed = false;
+    for (const kind of ["headset", "mouse"]) {
+        const value = settings[kind];
+        if (typeof value === "number" && value >= 0 && value <= 100 && persistentLevels[kind] !== value) {
+            persistentLevels[kind] = value;
+            changed = true;
+        }
+    }
+    if (!changed) return;
+    for (const kind of ["headset", "mouse"]) {
+        const action = plugin[kind];
+        for (const context of (action.contextList || [])) {
+            if (lastLevel.get(context) == null) paintStale(kind, context);
+        }
+    }
+};
 
 // ---------------------------------------------------------------- test ------
 
