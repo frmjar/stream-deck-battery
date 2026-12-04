@@ -28,9 +28,13 @@ function Find-HyperXInterface {
 }
 
 function Find-RazerInterface {
-    [Hid]::Enumerate() |
-        Where-Object { $_.Vid -eq 0x1532 -and $_.Pid -eq 0x00AB -and $_.FeatLen -eq 91 } |
-        Select-Object -First 1
+    $candidates = [Hid]::Enumerate() |
+        Where-Object { $_.Vid -eq 0x1532 -and ($_.Pid -eq 0x00AA -or $_.Pid -eq 0x00AB) -and $_.FeatLen -eq 91 }
+    # 0x00AA = raton por cable (cargando/conectado por USB); 0x00AB = dongle.
+    # Si esta cableado, el dongle no le llega y hay que leer el de cable.
+    $wired = $candidates | Where-Object { $_.Pid -eq 0x00AA } | Select-Object -First 1
+    if ($wired) { return $wired }
+    return $candidates | Where-Object { $_.Pid -eq 0x00AB } | Select-Object -First 1
 }
 
 # ---------------------------------------------------------------- HyperX ----
@@ -151,7 +155,7 @@ function Read-Razer {
     $iface = Find-RazerInterface
     if (-not $iface) {
         return @{ ok = $false; level = $null; charging = $false; asleep = $false;
-                  error = 'raton Razer no encontrado (1532:00AB)' }
+                  error = 'raton Razer no encontrado (1532:00AA/00AB)' }
     }
 
     $h = [Hid]::OpenSync($iface.Path, $GENERIC_WRITE)

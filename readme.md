@@ -71,6 +71,11 @@ args) y **checksum = XOR de los bytes 3..88** guardado en el byte 89:
 | clase `0x07` id `0x80` | Nivel de batería | args[1] en escala **0-255** (se escala a %) |
 | clase `0x07` id `0x84` | Cargando | args[1] = 0/1 |
 
+El ratón expone el mismo protocolo por dos interfaces: **dongle** (`1532:00AB`) y **cable USB**
+(`1532:00AA`). Si está cargando por cable, el dongle ya no le llega (responde `0x04` timeout) y
+hay que leer el interfaz cableado; el lector elige `00AA` cuando está presente y vuelve al
+dongle al desenchufarlo.
+
 Si el ratón está en reposo el dongle responde con estado `0x04` (timeout): no se le puede leer
 nada ni siquiera con Synapse, y la tecla muestra el último valor leído con `*` (`72%*`).
 En cuanto lo mueves despierta y la siguiente lectura devuelve el porcentaje real (el lector
